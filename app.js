@@ -72,6 +72,7 @@
         return el('option', { value: v, teks: t });
       })));
       input.value = nilai || '';
+      if (m.jenis === 'rujuk' && m.pilihan.length > 20) return medanCari(m, input);
     } else if (m.jenis === 'setuju' || m.jenis === 'semak') {
       input = el('input', { type: 'checkbox', name: m.k });
       input.checked = !!nilai;
@@ -95,6 +96,20 @@
       lihat.textContent = tunjuk ? 'Sorok' : 'Lihat';
     });
     return el('label', {}, [label, el('span', { class: 'sandi' }, [input, lihat])]);
+  }
+
+  // Taip sebahagian nama atau ID untuk menapis senarai yang panjang
+  function medanCari(m, pilih) {
+    pilih.required = !!m.wajib;
+    var semua = [].slice.call(pilih.options);
+    var cari = el('input', { type: 'search', placeholder: 'Taip nama atau ID untuk menapis…', 'aria-label': 'Cari ' + m.l });
+    cari.oninput = function () {
+      var q = cari.value.trim().toLowerCase(), dipilih = pilih.value;
+      pilih.replaceChildren.apply(pilih, semua.filter(function (o) { return !o.value || o.value === dipilih || o.text.toLowerCase().indexOf(q) !== -1; }));
+      pilih.value = dipilih;
+    };
+    cari.onkeydown = function (ev) { if (ev.key === 'Enter') ev.preventDefault(); };
+    return el('div', { class: 'cari-pilih' }, [el('label', {}, [el('span', { teks: m.l + (m.wajib ? ' *' : '') }), pilih]), cari]);
   }
 
   // Kotak semak berbilang; "Lain" membuka kotak untuk dinyatakan
@@ -177,7 +192,7 @@
     function tambah() {
       baris.slice(dipapar, dipapar + 200).forEach(function (b, i) {
         badan.appendChild(el('tr', { class: kelasBaris ? kelasBaris(dipapar + i) : '' }, b.map(function (v, k) {
-          var td = v instanceof Node ? el('td', { class: 'tindakan' }, [v]) : el('td', { teks: String(v) });
+          var td = v instanceof Node ? el('td', { class: v.classList.contains('jan') ? '' : 'tindakan' }, [v]) : el('td', { teks: String(v) });
           var wa = /telefon/i.test(lajur[k] || '') && !(v instanceof Node) ? pautanWa(v) : null;
           if (wa) td.replaceChildren(el('span', {}, [el('span', { teks: String(v) }), wa]));
           td.setAttribute('data-label', lajur[k] || ''); // tajuk lajur untuk paparan kad di telefon
@@ -330,6 +345,7 @@
     bulanDipilih = '';
     makluman = [];
     tutup();
+    tutupCetak();
     $('tajukModal').textContent = '';
     $('isiModal').replaceChildren();
     $('ralat').hidden = true;
@@ -388,8 +404,10 @@
   /* ---------- Pengumpulan data ---------- */
   var TAJUK = { isiRumah: 'Kediaman', keluarga: 'Keluarga', penduduk: 'Penduduk', kesihatan: 'Kesihatan', bantuan: 'Bantuan' };
 
+  var tapis = { jenis: '', cari: '', halaman: 1, jantina: '' };
   function data(jenis, papar) {
-    return api('rekod', { jenis: jenis }).then(function (d) {
+    if (tapis.jenis !== jenis) tapis = { jenis: jenis, cari: '', halaman: 1, jantina: '' };
+    return api('rekod', { jenis: jenis, cari: tapis.cari, halaman: tapis.halaman, jantina: tapis.jantina }).then(function (d) {
       var sediakan = d.medan.map(function (m) { return Object.assign({ pilihan: d.pilihan[m.k] }, m); });
       var sunting = function (r) {
         var nota = jenis === 'isiRumah' ? el('p', { class: 'nota', teks: 'Notis privasi: data dikumpul untuk pengurusan penduduk dan kebajikan kampung, dilihat oleh AJK yang diberi kuasa, dan boleh diminta untuk disemak, dibetulkan atau dipadam melalui AJK.' }) : null;
@@ -413,12 +431,38 @@
         });
         buka(r.id + ' — ' + TAJUK[jenis], el('div', {}, isi));
       };
-      var ringkas = sediakan.filter(function (m) { return m.senarai; });
+      var ringkas = sediakan.filter(function (m) { return m.senarai; }).concat(d.tambahan || []);
+      var warnaJantina = function (m, v) {
+        var k = m.k === 'bil_lelaki' || v === 'Lelaki' ? 'l' : m.k === 'bil_perempuan' || v === 'Perempuan' ? 'p' : '';
+        return k && /jantina|^bil_/.test(m.k) ? el('span', { class: 'jan jan-' + k, teks: (k === 'l' ? '♂ ' : '♀ ') + v }) : label(m, v);
+      };
+      // Penduduk & Keluarga boleh ditapis; Kediaman memaparkan bilangan
+      var pecahan = null;
+      if (d.jantina) {
+        var bolehTapis = jenis !== 'isiRumah';
+        var butirJantina = [['', 'Semua', d.jantina.semua, ''], ['Lelaki', '♂ Lelaki', d.jantina.Lelaki, 'jan-l'], ['Perempuan', '♀ Perempuan', d.jantina.Perempuan, 'jan-p']];
+        pecahan = el('div', { class: 'pecahan', role: 'group', 'aria-label': 'Pecahan lelaki dan perempuan' }, butirJantina.filter(function (x) { return bolehTapis || x[0]; }).map(function (x) {
+          var teks = x[1] + ': ' + x[2];
+          if (!bolehTapis) return el('span', { class: 'jan ' + x[3], teks: teks + ' orang' });
+          var b = butang(teks, function () { tapis.jantina = x[0]; tapis.halaman = 1; pergi(jenis); }, 'jan ' + x[3] + (tapis.jantina === x[0] ? ' dipilih' : ''));
+          b.setAttribute('aria-pressed', String(tapis.jantina === x[0]));
+          return b;
+        }).concat(jenis === 'keluarga' ? [el('small', { teks: 'mengikut jantina ketua keluarga' })] : []));
+      }
       var lajur = ['ID'].concat(ringkas.map(tajukMedan), ['']);
-      papar(el('div', { class: 'bar' }, [el('h2', { teks: TAJUK[jenis] }), d.boleh ? butang('+ Tambah', function () { sunting(null); }, 'utama') : null]),
-        el('div', { class: 'panel' }, [jadual(lajur, d.rekod.map(function (r) {
-          return [r.id].concat(ringkas.map(function (m) { return label(m, r[m.k]); }), [el('span', {}, [
+      var kotak = el('input', { type: 'search', value: tapis.cari, placeholder: 'Cari dalam ' + TAJUK[jenis] + '…', maxlength: '100', 'aria-label': 'Cari rekod' });
+      var borangCari = el('form', { class: 'cari' }, [kotak, el('button', { class: 'utama', teks: 'Cari' })]);
+      borangCari.onsubmit = function (ev) { ev.preventDefault(); tapis.cari = kotak.value; tapis.halaman = 1; pergi(jenis); };
+      var ke = function (n) { tapis.halaman = n; pergi(jenis); };
+      var sebelum = butang('‹ Sebelum', function () { ke(d.halaman - 1); }), seterus = butang('Seterusnya ›', function () { ke(d.halaman + 1); });
+      sebelum.disabled = d.halaman <= 1;
+      seterus.disabled = d.halaman >= d.bilHalaman;
+      var halaman = el('div', { class: 'halaman' }, [sebelum, el('span', { teks: 'Halaman ' + d.halaman + ' daripada ' + d.bilHalaman + ' · ' + d.jumlah + ' rekod' }), seterus]);
+      papar(el('div', { class: 'bar' }, [el('h2', { teks: TAJUK[jenis] }), borangCari, d.boleh ? butang('+ Tambah', function () { sunting(null); }, 'utama') : null]),
+        el('div', { class: 'panel' }, [pecahan, jadual(lajur, d.rekod.map(function (r) {
+          return [r.id].concat(ringkas.map(function (m) { return warnaJantina(m, r[m.k]); }), [el('span', {}, [
             butang('Lihat', function () { lihat(r); }),
+            jenis === 'penduduk' ? butang('Cetak', function () { cetakPenduduk(r.id); }) : null,
             d.boleh ? butang('Ubah', function () { sunting(r); }) : null,
             d.boleh ? butang('Padam', function () {
               sahkanPadam('Padam ' + r.id, 'Padam rekod ' + r.id + ' daripada ' + TAJUK[jenis] + '?', function () {
@@ -426,8 +470,62 @@
               });
             }) : null
           ].filter(Boolean))]);
-        }))]));
+        })), halaman].filter(Boolean)));
     });
+  }
+
+  /* ---------- Borang cetakan A4 ---------- */
+  var tajukAsal = document.title;
+  function tutupCetak() {
+    var c = $('cetak');
+    if (c) c.remove();
+    document.body.classList.remove('mencetak');
+    document.title = tajukAsal;
+  }
+
+  function cetakPenduduk(id) {
+    var n = nombor;
+    api('profil', { id: id }).then(function (d) {
+      if (n !== nombor || !sesi) return;
+      tutupCetak();
+      var no = 0;
+      var kotak = function (t) { return el('span', { class: 'petak' }, [el('i'), el('span', { teks: t })]); };
+      var tanda = function (tajuk, butir) {
+        return el('div', { class: 'tanda' }, [el('div', { class: 'garis' }), el('b', { teks: tajuk })].concat((butir || []).map(function (x) { return el('div', { teks: x }); })));
+      };
+      var bahagian = function (tajuk, isi) {
+        var huruf = String.fromCharCode(65 + no++);
+        return el('section', { class: 'bahagian-cetak' }, [el('h3', { teks: 'Bahagian ' + huruf + ': ' + tajuk })].concat(isi));
+      };
+      var nom = 0;
+      var badan = d.bahagian.map(function (b) {
+        return bahagian(b.tajuk, b.isi.map(function (x) {
+          return el('div', { class: 'baris-cetak' }, [el('span', { teks: String(++nom) + '.' }), el('b', { teks: x[0] }), el('span', { teks: x[1] || '—' })]);
+        }));
+      });
+      var borangA4 = el('article', { class: 'kertas' }, [
+        el('header', {}, [
+          el('img', { src: 'logo.webp', width: '80', height: '80', alt: '' }),
+          el('div', {}, [el('small', { teks: 'Jawatankuasa Kampung Dato’ Mansor, Rasah' }), el('h2', { teks: 'Borang Maklumat Penduduk' }), el('small', { teks: 'Rekod profil individu, pekerjaan, keusahawanan dan kebajikan' })]),
+          el('div', { class: 'rujukan' }, [el('small', { teks: 'No. ID penduduk' }), el('strong', { teks: d.id }), el('span', { class: 'sulit-cetak', teks: 'SULIT' })])
+        ]),
+        el('p', { class: 'arahan', teks: 'Sila semak semua butiran dengan teliti. Maklumat ini berdasarkan data semasa dalam rekod JPKK untuk tujuan rasmi dan pentadbiran.' })
+      ].concat(badan, [
+        bahagian('Pengakuan Pemohon', [el('div', { class: 'kotak-cetak' }, [
+          el('p', { teks: 'Saya mengaku bahawa segala maklumat dalam borang ini adalah benar dan tepat sepanjang pengetahuan saya. Saya memahami bahawa maklumat palsu boleh menyebabkan rekod atau permohonan ditolak atau dibatalkan.' }),
+          el('div', { class: 'dua' }, [tanda('Tandatangan pemohon / penduduk', ['Nama: ' + d.nama].concat(d.no_kp ? ['No. KP: ' + d.no_kp] : [])), tanda('Tarikh')])])]),
+        bahagian('Untuk Kegunaan Pejabat Sahaja', [el('div', { class: 'kotak-cetak' }, [
+          el('div', { class: 'status-semak' }, [el('b', { teks: 'Status semakan:' }), kotak('Disahkan'), kotak('Perlu kemas kini'), kotak('Ditolak')]),
+          el('b', { teks: 'Catatan / ulasan pegawai:' }), el('div', { class: 'garis-tulis' }), el('div', { class: 'garis-tulis' }),
+          el('div', { class: 'dua' }, [tanda('Tandatangan & cop pegawai pengesah'), tanda('Tarikh semakan')])])]),
+        el('footer', { teks: 'Dokumen SULIT — ' + d.id + ' · Dicetak ' + d.dicetak + ' oleh ' + d.oleh })
+      ]));
+      document.body.appendChild(el('div', { id: 'cetak' }, [el('div', { class: 'alat-cetak' }, [
+        butang('Cetak / Simpan PDF', function () { window.print(); }, 'utama'), butang('Tutup', tutupCetak)]), borangA4]));
+      document.body.classList.add('mencetak');
+      document.title = 'Borang Maklumat Penduduk - ' + d.id; // nama fail PDF
+      window.scrollTo(0, 0);
+    }).catch(gagal);
   }
 
   /* ---------- Kewangan ---------- */

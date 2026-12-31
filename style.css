@@ -297,3 +297,57 @@ td.tindakan span { flex-wrap: nowrap; }
 .kad.k-bantuan { border-top: 4px solid #d44fd0; }
 .kad.k-bantuan .ikon { background: linear-gradient(145deg, #d44fd0, #8f1f8c); box-shadow: 0 4px 10px #8f1f8c55; }
 .kad.k-bantuan b, .kad.k-bantuan small { color: #8f1f8c; }
+
+/* ---------- Halaman dan carian ---------- */
+.halaman { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 13px; }
+.cari-pilih { margin-bottom: 10px; }
+.cari-pilih label { margin-bottom: 4px; }
+
+/* ---------- Borang cetakan A4 ---------- */
+body.mencetak > :not(#cetak):not(#muat):not(.ralat) { display: none !important; }
+body.mencetak { background: #e5e7eb; }
+.alat-cetak { display: flex; justify-content: center; gap: 8px; padding: 12px; position: sticky; top: 0; background: #e5e7eb; }
+.kertas { width: min(210mm, 100%); margin: 0 auto 24px; padding: 14mm; background: #fff; color: #111827; box-shadow: 0 8px 30px rgba(0,0,0,.2); font: 10.5pt/1.35 Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.kertas header { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 3px solid #000080; }
+.kertas header img { width: 22mm; height: 22mm; object-fit: contain; flex: none; }
+.kertas header > div:nth-child(2) { flex: 1; min-width: 0; }
+.kertas h2 { margin: 2px 0; font-size: 17pt; color: #000080; text-transform: uppercase; }
+.kertas header small { display: block; color: #4b5563; font-size: 8.5pt; }
+.rujukan { border: 1.5px solid #000080; border-top-width: 5px; padding: 4px 12px; text-align: center; }
+.rujukan strong { display: block; font-size: 15pt; color: #000080; }
+.sulit-cetak { display: block; font-size: 8pt; font-weight: 700; letter-spacing: 2px; color: #b91c1c; }
+.arahan { margin: 8px 0; padding: 6px 10px; border-left: 4px solid #000080; background: #f3f4fb; font-size: 9pt; }
+.bahagian-cetak { margin-top: 8px; break-inside: avoid; }
+.bahagian-cetak h3 { margin: 0; padding: 4px 10px; font-size: 10pt; text-transform: uppercase; letter-spacing: .5px; background: #000080; color: #fff; border-left: 5px solid #c8a355; }
+.baris-cetak { display: grid; grid-template-columns: 8mm 62mm 1fr; gap: 6px; align-items: center; padding: 3px 8px; border: 1px solid #cbd5e1; border-top: 0; break-inside: avoid; }
+.baris-cetak b { color: #000080; font-size: 9.5pt; }
+.baris-cetak span:last-child { overflow-wrap: anywhere; }
+.kotak-cetak { border: 1px solid #94a3b8; border-top: 0; padding: 6px 10px; }
+.kotak-cetak p { margin: 0 0 4px; font-size: 9.5pt; }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 12mm; font-size: 9pt; }
+.garis { border-top: 1px dashed #111827; margin-bottom: 3px; }
+.garis-tulis { height: 7mm; border-bottom: 1px dashed #6b7280; }
+.status-semak { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 6px; }
+.petak { display: inline-flex; align-items: center; gap: 6px; }
+.petak i { width: 4mm; height: 4mm; border: 1.5px solid #111827; }
+.kertas footer { margin-top: 8px; padding-top: 4px; border-top: 1px solid #cbd5e1; font-size: 7.5pt; color: #6b7280; }
+@media screen and (max-width: 700px) { .kertas { padding: 12px; } .kertas header { flex-wrap: wrap; } .baris-cetak { grid-template-columns: 22px 1fr; } .baris-cetak span:last-child { grid-column: 2; } }
+@page { size: A4; margin: 12mm; @bottom-right { content: "Halaman " counter(page) " daripada " counter(pages); font-size: 8pt; color: #6b7280; } }
+@media print {
+  body.mencetak { background: #fff; }
+  .alat-cetak, body.mencetak > .ralat { display: none !important; }
+  .kertas { width: auto; margin: 0; padding: 0; box-shadow: none; }
+}
+
+/* ---------- Pecahan lelaki / perempuan ---------- */
+.pecahan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.jan { display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-weight: 600; border: 1.5px solid #cbd5e1; background: #fff; color: #000080; }
+.pecahan .jan { padding: 6px 14px; }
+.jan.jan-l { background: #e8f1fd; border-color: #2f86eb; color: #14539e; }
+.jan.jan-p { background: #fdeaf3; border-color: #ec5f99; color: #a3195a; }
+.pecahan button.jan.dipilih { background: #000080; border-color: #000080; color: #fff; }
+.pecahan button.jan-l.dipilih { background: #14539e; border-color: #14539e; }
+.pecahan button.jan-p.dipilih { background: #b41f63; border-color: #b41f63; }
+
+/* jumlah sebenar sudah dipaparkan oleh pecahan dan nombor halaman */
+.panel .pecahan + div > .nota:first-child { display: none; }
