@@ -59,12 +59,11 @@
       [svg('path', { d: IKON[nama] || IKON.dashboard })]);
   }
 
-  var WARNA_KAD = { perempuan: 'merah', lelaki: 'biru', oku: 'biru', terlantar: 'biru' };
 
   function kad(k, pilihan) {
     var nombor = el('b', { teks: k.nilai === null ? '—' : String(k.nilai) });
     if (typeof k.nilai === 'number') nombor.dataset.kira = k.nilai;
-    var b = el('button', { type: 'button', class: 'kad ' + (WARNA_KAD[k.kunci] || '') }, [
+    var b = el('button', { type: 'button', class: 'kad k-' + k.kunci }, [
       el('span', { class: 'ikon' }, [ikon(k.kunci)]), el('span', { teks: k.label }), nombor,
       el('small', { teks: k.baharu ? '↗ ' + k.baharu + ' baharu bulan ini' : '' })]);
     b.disabled = !k.boleh;

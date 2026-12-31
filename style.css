@@ -259,3 +259,41 @@ fieldset label.semak { margin-bottom: 4px; }
 .panel + .panel { margin-top: 14px; }
 td.tindakan span { flex-wrap: nowrap; }
 @media (max-width: 700px) { td.tindakan span { flex-wrap: wrap; } }
+
+/* ---------- Warna kad papan pemuka mengikut kegunaan ---------- */
+.kad.k-isiRumah { border-top: 4px solid #f08c2e; }
+.kad.k-isiRumah .ikon { background: linear-gradient(145deg, #f08c2e, #c2580a); box-shadow: 0 4px 10px #c2580a55; }
+.kad.k-isiRumah b, .kad.k-isiRumah small { color: #c2580a; }
+.kad.k-keluarga { border-top: 4px solid #8b5cf6; }
+.kad.k-keluarga .ikon { background: linear-gradient(145deg, #8b5cf6, #6022c9); box-shadow: 0 4px 10px #6022c955; }
+.kad.k-keluarga b, .kad.k-keluarga small { color: #6022c9; }
+.kad.k-penduduk { border-top: 4px solid #14a89a; }
+.kad.k-penduduk .ikon { background: linear-gradient(145deg, #14a89a, #0b6b62); box-shadow: 0 4px 10px #0b6b6255; }
+.kad.k-penduduk b, .kad.k-penduduk small { color: #0b6b62; }
+.kad.k-lelaki { border-top: 4px solid #2f86eb; }
+.kad.k-lelaki .ikon { background: linear-gradient(145deg, #2f86eb, #14539e); box-shadow: 0 4px 10px #14539e55; }
+.kad.k-lelaki b, .kad.k-lelaki small { color: #14539e; }
+.kad.k-perempuan { border-top: 4px solid #ec5f99; }
+.kad.k-perempuan .ikon { background: linear-gradient(145deg, #ec5f99, #b41f63); box-shadow: 0 4px 10px #b41f6355; }
+.kad.k-perempuan b, .kad.k-perempuan small { color: #b41f63; }
+.kad.k-kanak { border-top: 4px solid #e5a50a; }
+.kad.k-kanak .ikon { background: linear-gradient(145deg, #e5a50a, #8f6200); box-shadow: 0 4px 10px #8f620055; }
+.kad.k-kanak b, .kad.k-kanak small { color: #8f6200; }
+.kad.k-remaja { border-top: 4px solid #06a5c9; }
+.kad.k-remaja .ikon { background: linear-gradient(145deg, #06a5c9, #066a85); box-shadow: 0 4px 10px #066a8555; }
+.kad.k-remaja b, .kad.k-remaja small { color: #066a85; }
+.kad.k-wargaEmas { border-top: 4px solid #a9744f; }
+.kad.k-wargaEmas .ikon { background: linear-gradient(145deg, #a9744f, #714527); box-shadow: 0 4px 10px #71452755; }
+.kad.k-wargaEmas b, .kad.k-wargaEmas small { color: #714527; }
+.kad.k-oku { border-top: 4px solid #5b6cf0; }
+.kad.k-oku .ikon { background: linear-gradient(145deg, #5b6cf0, #2f3bb5); box-shadow: 0 4px 10px #2f3bb555; }
+.kad.k-oku b, .kad.k-oku small { color: #2f3bb5; }
+.kad.k-terlantar { border-top: 4px solid #ef4d4d; }
+.kad.k-terlantar .ikon { background: linear-gradient(145deg, #ef4d4d, #b31b1b); box-shadow: 0 4px 10px #b31b1b55; }
+.kad.k-terlantar b, .kad.k-terlantar small { color: #b31b1b; }
+.kad.k-b40 { border-top: 4px solid #2fae5b; }
+.kad.k-b40 .ikon { background: linear-gradient(145deg, #2fae5b, #17713a); box-shadow: 0 4px 10px #17713a55; }
+.kad.k-b40 b, .kad.k-b40 small { color: #17713a; }
+.kad.k-bantuan { border-top: 4px solid #d44fd0; }
+.kad.k-bantuan .ikon { background: linear-gradient(145deg, #d44fd0, #8f1f8c); box-shadow: 0 4px 10px #8f1f8c55; }
+.kad.k-bantuan b, .kad.k-bantuan small { color: #8f1f8c; }
