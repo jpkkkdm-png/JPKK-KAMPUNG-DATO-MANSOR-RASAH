@@ -365,3 +365,20 @@ body.mencetak { background: #e5e7eb; }
 @media print { .kertas.melintang { width: auto; padding: 0; overflow: visible; } }
 .melintang .dua { margin-top: 8mm; }
 .jadual-cetak td { padding-top: 3px; padding-bottom: 3px; }
+
+/* Telefon/tab: tulisan 16px supaya iPhone tidak zum sendiri apabila kotak ditekan */
+@media (pointer: coarse) { input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; } }
+@media print { .jadual-cetak { font-size: 8.5pt; } }
+.alat-cetak { flex-wrap: wrap; align-items: center; }
+
+/* Senarai cetakan kekal berbentuk jadual di semua skrin (di telefon boleh leret ke tepi) */
+.jadual-cetak { display: table; min-width: 240mm; }
+.jadual-cetak thead { display: table-header-group; }
+.jadual-cetak tbody { display: table-row-group; }
+.jadual-cetak tbody tr { display: table-row; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
+.jadual-cetak tbody td { display: table-cell; text-align: left; padding: 3px 6px; border: 1px solid #cbd5e1; }
+.jadual-cetak tbody td:empty { display: table-cell; }
+.jadual-cetak tbody td::before { content: none; }
+@media print { .jadual-cetak { min-width: 0; } }
+.jadual-cetak tr { display: table-row; }
+.jadual-cetak th { display: table-cell; }

@@ -563,7 +563,8 @@
         el('div', { class: 'dua' }, [tanda('Disediakan oleh', ['Nama:', 'Tarikh:']), tanda('Disahkan oleh', ['Nama & cop:', 'Tarikh:'])])
       ]);
       document.body.appendChild(el('div', { id: 'cetak' }, [el('div', { class: 'alat-cetak' }, [
-        butang('Cetak / Simpan PDF', function () { window.print(); }, 'utama'), butang('Tutup', tutupCetak)]), kertas]));
+        butang('Cetak / Simpan PDF', function () { window.print(); }, 'utama'), butang('Tutup', tutupCetak),
+        el('small', { teks: 'Pilih orientasi Landscape (melintang) semasa mencetak.' })]), kertas]));
       document.body.classList.add('mencetak');
       document.title = tajuk; // nama fail PDF
       window.scrollTo(0, 0);
