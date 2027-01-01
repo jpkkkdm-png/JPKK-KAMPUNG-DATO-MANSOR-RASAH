@@ -351,3 +351,17 @@ body.mencetak { background: #e5e7eb; }
 
 /* jumlah sebenar sudah dipaparkan oleh pecahan dan nombor halaman */
 .panel .pecahan + div > .nota:first-child { display: none; }
+
+/* ---------- Senarai cetakan A4 melintang ---------- */
+@page senarai { size: A4 landscape; margin: 10mm 10mm 13mm; }
+.kertas.melintang { page: senarai; width: min(297mm, 100%); padding: 10mm; overflow-x: auto; }
+.ringkasan { display: flex; flex-wrap: wrap; gap: 22px; }
+.jadual-cetak { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.jadual-cetak th { background: #000080; color: #fff; text-align: left; padding: 5px 6px; border: 1px solid #000080; white-space: normal; }
+.jadual-cetak td { padding: 4px 6px; border: 1px solid #cbd5e1; vertical-align: top; overflow-wrap: break-word; }
+.jadual-cetak tr { break-inside: avoid; }
+.jadual-cetak tbody tr:nth-child(even) td { background: #f5f7fc; }
+.melintang .dua { gap: 60mm; break-inside: avoid; }
+@media print { .kertas.melintang { width: auto; padding: 0; overflow: visible; } }
+.melintang .dua { margin-top: 8mm; }
+.jadual-cetak td { padding-top: 3px; padding-bottom: 3px; }

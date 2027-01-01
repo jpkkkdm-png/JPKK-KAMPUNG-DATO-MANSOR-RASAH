@@ -387,17 +387,17 @@
         pengguna: sesi.pengguna,
         rm: rm,
         pergi: pergi,
-        senarai: function (k) { senaraiModal(k.label, 'senarai', { kunci: k.kunci }); }
+        senarai: function (k) { senaraiModal(k.label, 'senarai', { kunci: k.kunci }, function () { cetakSenarai(k); }); }
       }));
       if (n === nombor) window.Papan.hidupkan($('utama'));
     });
   }
 
-  function senaraiModal(tajuk, tindakan, p) {
+  function senaraiModal(tajuk, tindakan, p, cetak) {
     var n = ++nombor;
     buka(tajuk, el('p', { teks: 'Memuatkan…' }));
     api(tindakan, p).then(function (d) {
-      if (n === nombor) buka(tajuk, jadual(d.lajur, d.baris));
+      if (n === nombor) buka(tajuk, el('div', {}, [cetak ? butang('Cetak senarai (A4)', cetak, 'utama') : null, jadual(d.lajur, d.baris)].filter(Boolean)));
     }).catch(function (e) { if (sesi && n === nombor) { tutup(); gagal(e); } });
   }
 
@@ -524,6 +524,48 @@
         butang('Cetak / Simpan PDF', function () { window.print(); }, 'utama'), butang('Tutup', tutupCetak)]), borangA4]));
       document.body.classList.add('mencetak');
       document.title = 'Borang Maklumat Penduduk - ' + d.id; // nama fail PDF
+      window.scrollTo(0, 0);
+    }).catch(gagal);
+  }
+
+  /* ---------- Senarai cetakan A4 melintang bagi kad dashboard ---------- */
+  var TAJUK_SENARAI = {
+    isiRumah: 'Senarai Kediaman', keluarga: 'Senarai Keluarga', penduduk: 'Senarai Penduduk', lelaki: 'Senarai Penduduk Lelaki',
+    perempuan: 'Senarai Penduduk Perempuan', kanak: 'Senarai Kanak-kanak (7–12 tahun)', remaja: 'Senarai Remaja (13–17 tahun)',
+    wargaEmas: 'Senarai Warga Emas (65 tahun ke atas)', oku: 'Senarai OKU', terlantar: 'Senarai Pesakit Terlantar',
+    b40: 'Senarai Keluarga B40 & Asnaf', bantuan: 'Senarai Rekod Bantuan'
+  };
+
+  function cetakSenarai(k) {
+    var n = ++nombor;
+    api('senaraiCetak', { kunci: k.kunci }).then(function (d) {
+      if (n !== nombor || !sesi) return;
+      tutup();
+      tutupCetak();
+      var tajuk = TAJUK_SENARAI[k.kunci] || k.label;
+      var ringkasan = d.jantina ? [['Lelaki', d.jantina.Lelaki], ['Perempuan', d.jantina.Perempuan]] : [['Jumlah', d.baris.length + ' rekod']];
+      var tanda = function (teks, butir) {
+        return el('div', {}, [el('div', { class: 'garis' }), el('b', { teks: teks })].concat(butir.map(function (x) { return el('div', { teks: x }); })));
+      };
+      var kertas = el('article', { class: 'kertas melintang' }, [
+        el('header', {}, [
+          el('img', { src: 'logo.webp', width: '68', height: '68', alt: '' }),
+          el('div', {}, [el('small', { teks: 'Sistem JPKK Kampung Dato’ Mansor Rasah' }), el('h2', { teks: tajuk }), el('small', { teks: 'Dicetak: ' + d.dicetak + ' · Oleh: ' + d.oleh })]),
+          el('div', { class: 'rujukan' }, [el('small', { teks: 'Jumlah rekod' }), el('strong', { teks: String(d.baris.length) }), el('span', { class: 'sulit-cetak', teks: 'SULIT' })])
+        ]),
+        el('p', { class: 'arahan ringkasan' }, ringkasan.map(function (x) { return el('span', {}, [el('b', { teks: x[0] + ': ' }), el('span', { teks: String(x[1]) })]); })),
+        el('table', { class: 'jadual-cetak' }, [
+          el('thead', {}, [el('tr', {}, ['Bil.'].concat(d.lajur).map(function (l) { return el('th', { teks: l }); }))]),
+          el('tbody', {}, d.baris.length ? d.baris.map(function (b, i) {
+            return el('tr', {}, [String(i + 1)].concat(b).map(function (v) { return el('td', { teks: v || '—' }); }));
+          }) : [el('tr', {}, [el('td', { teks: 'Tiada rekod.', colspan: String(d.lajur.length + 1) })])])
+        ]),
+        el('div', { class: 'dua' }, [tanda('Disediakan oleh', ['Nama:', 'Tarikh:']), tanda('Disahkan oleh', ['Nama & cop:', 'Tarikh:'])])
+      ]);
+      document.body.appendChild(el('div', { id: 'cetak' }, [el('div', { class: 'alat-cetak' }, [
+        butang('Cetak / Simpan PDF', function () { window.print(); }, 'utama'), butang('Tutup', tutupCetak)]), kertas]));
+      document.body.classList.add('mencetak');
+      document.title = tajuk; // nama fail PDF
       window.scrollTo(0, 0);
     }).catch(gagal);
   }
