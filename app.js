@@ -282,6 +282,7 @@
     ['bantuan', 'Bantuan', ['ADMIN', 'AJK_KEBAJIKAN']],
     ['kewangan', 'Kewangan', ['ADMIN', 'PENGERUSI', 'BENDAHARI']],
     ['pengguna', 'Pengguna', ['ADMIN']],
+    ['panduan', 'Panduan', null],
     ['jawatan', 'Jawatankuasa', null],
     ['sandaran', 'Sandaran', ['ADMIN']],
     ['akaun', 'Tukar kata laluan', null]
@@ -374,7 +375,7 @@
       var anak = [].slice.call(arguments);
       if (n === nombor) $('utama').replaceChildren.apply($('utama'), anak);
     };
-    var halaman = { dashboard: dashboard, kewangan: kewangan, pengguna: pengguna, jawatan: halamanJawatan, akaun: akaun, sandaran: sandaran }[nama];
+    var halaman = { dashboard: dashboard, kewangan: kewangan, pengguna: pengguna, jawatan: halamanJawatan, akaun: akaun, sandaran: sandaran, panduan: panduan }[nama];
     (halaman ? halaman(papar) : data(nama, papar)).catch(function (e) { if (sesi && n === nombor) { papar(); gagal(e); } });
   }
 
@@ -458,7 +459,9 @@
       sebelum.disabled = d.halaman <= 1;
       seterus.disabled = d.halaman >= d.bilHalaman;
       var halaman = el('div', { class: 'halaman' }, [sebelum, el('span', { teks: 'Halaman ' + d.halaman + ' daripada ' + d.bilHalaman + ' · ' + d.jumlah + ' rekod' }), seterus]);
-      papar(el('div', { class: 'bar' }, [el('h2', { teks: TAJUK[jenis] }), borangCari, d.boleh ? butang('+ Tambah', function () { sunting(null); }, 'utama') : null]),
+      papar(el('div', { class: 'bar' }, [el('h2', { teks: TAJUK[jenis] }), borangCari,
+        jenis === 'kesihatan' || jenis === 'bantuan' ? butang('Cetak senarai (A4)', function () { cetakSenarai({ kunci: jenis }); }) : null,
+        d.boleh ? butang('+ Tambah', function () { sunting(null); }, 'utama') : null]),
         el('div', { class: 'panel' }, [pecahan, jadual(lajur, d.rekod.map(function (r) {
           return [r.id].concat(ringkas.map(function (m) { return warnaJantina(m, r[m.k]); }), [el('span', {}, [
             butang('Lihat', function () { lihat(r); }),
@@ -533,7 +536,7 @@
     isiRumah: 'Senarai Kediaman', keluarga: 'Senarai Keluarga', penduduk: 'Senarai Penduduk', lelaki: 'Senarai Penduduk Lelaki',
     perempuan: 'Senarai Penduduk Perempuan', kanak: 'Senarai Kanak-kanak (7–12 tahun)', remaja: 'Senarai Remaja (13–17 tahun)',
     wargaEmas: 'Senarai Warga Emas (65 tahun ke atas)', oku: 'Senarai OKU', terlantar: 'Senarai Pesakit Terlantar',
-    b40: 'Senarai Keluarga B40 & Asnaf', bantuan: 'Senarai Rekod Bantuan'
+    b40: 'Senarai Keluarga B40 & Asnaf', bantuan: 'Senarai Rekod Bantuan', kesihatan: 'Senarai Rekod Kesihatan'
   };
 
   function cetakSenarai(k) {
@@ -569,6 +572,43 @@
       document.title = tajuk; // nama fail PDF
       window.scrollTo(0, 0);
     }).catch(gagal);
+  }
+
+  /* ---------- Panduan penggunaan (kandungan dalam panduan.js) ---------- */
+  function panduan(papar) {
+    var langkah = window.PANDUAN || [];
+    var pdf = function (teks, sifat) { return el('a', Object.assign({ href: 'panduan.pdf', class: 'pautan-pdf', teks: teks }, sifat)); };
+    var isi = el('div', { class: 'panduan' });
+    var kotakPautan = el('div', { class: 'panel pautan-borang' }, [el('h3', { teks: 'Pautan Google Form' }), el('p', { class: 'nota', teks: 'Memuatkan…' })]);
+    isi.append(kotakPautan);
+    var baris = function (tajuk, url, kongsi) {
+      return el('p', {}, [el('b', { teks: tajuk }), el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', teks: url }),
+        kongsi ? el('a', { class: 'wa', href: 'https://wa.me/?text=' + encodeURIComponent('Borang data penduduk Kampung Dato’ Mansor: ' + url), target: '_blank', rel: 'noopener noreferrer', teks: 'Kongsi melalui WhatsApp' }) : null]);
+    };
+    api('pautanBorang').then(function (d) {
+      kotakPautan.replaceChildren.apply(kotakPautan, [el('h3', { teks: 'Pautan Google Form' }),
+        d.isi ? baris('Untuk penduduk (isi borang): ', d.isi, true) : el('p', { class: 'nota', teks: 'Borang belum dibina.' }),
+        d.sunting ? baris('Untuk sunting borang (SULIT, jangan kongsi): ', d.sunting) : null].filter(Boolean));
+    }).catch(function () {
+      if (sesi) kotakPautan.replaceChildren(el('h3', { teks: 'Pautan Google Form' }), el('p', { class: 'nota', teks: 'Pautan tidak dapat dimuatkan. Pastikan Apps Script versi terkini sudah di-deploy.' }));
+    });
+    var senarai = el('ol', { class: 'kandungan' }, langkah.map(function (s, i) {
+      return el('li', {}, [butang(s.tajuk, function () { $('langkah' + i).scrollIntoView({ behavior: 'smooth' }); }, 'pautan')]);
+    }));
+    isi.append(el('div', { class: 'panel' }, [el('h3', { teks: 'Isi kandungan' }), senarai]));
+    langkah.forEach(function (s, i) {
+      var teks = el('div', {}, [
+        s.titik.length ? el('ol', { class: 'senarai-langkah' }, s.titik.map(function (t) { return el('li', { teks: t }); })) : null
+      ].concat(s.nota.map(function (t) { return el('p', { class: 'nota-panduan', teks: t }); })));
+      var gambar = s.gambar ? el('a', { href: s.gambar, target: '_blank', rel: 'noopener', title: 'Besarkan gambar' },
+        [el('img', { src: s.gambar, alt: s.tajuk, loading: 'lazy', width: String(s.w), height: String(s.h) })]) : null;
+      isi.append(el('section', { class: 'panel', id: 'langkah' + i }, [
+        el('h3', { teks: (i + 1) + '. ' + s.tajuk }), el('p', { class: 'nota', teks: 'Untuk: ' + s.untuk }),
+        el('div', { class: gambar ? 'langkah' : '' }, [gambar, teks])]));
+    });
+    papar(el('div', { class: 'bar' }, [el('h2', { teks: 'Panduan' }),
+      pdf('Buka PDF', { target: '_blank', rel: 'noopener' }), pdf('Muat turun PDF', { download: 'Panduan-Sistem-JPKK.pdf' })]), isi);
+    return Promise.resolve();
   }
 
   /* ---------- Kewangan ---------- */
